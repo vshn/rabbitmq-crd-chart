@@ -11,7 +11,7 @@ kind: CustomResourceDefinition
 metadata:
   annotations:
     helm.sh/resource-policy: keep
-    controller-gen.kubebuilder.io/version: v0.22.0
+    controller-gen.kubebuilder.io/version: v0.23.0
   name: rabbitmqclusters.rabbitmq.com
 spec:
   group: rabbitmq.com
@@ -3133,15 +3133,19 @@ spec:
                                       items:
                                         properties:
                                           name:
+                                            minLength: 1
                                             type: string
                                           priority:
                                             format: int32
+                                            maximum: 100000
+                                            minimum: 0
                                             type: integer
                                         required:
                                           - name
                                           - priority
                                         type: object
                                         x-kubernetes-map-type: atomic
+                                      maxItems: 10
                                       type: array
                                       x-kubernetes-list-map-keys:
                                         - name
@@ -5691,6 +5695,12 @@ spec:
                       - "quorum-critical: pod-0, pod-2 (1 unavailable)" - multiple critical pods
                       - "unavailable" - all nodes unreachable or StatefulSet not ready
                   type: string
+                replicas:
+                  description: |-
+                    Replicas is the number of RabbitMQ pods currently running, as reported by
+                    the StatefulSet. It backs the status of the /scale subresource.
+                  format: int32
+                  type: integer
               required:
                 - conditions
               type: object
@@ -5698,4 +5708,7 @@ spec:
       served: true
       storage: true
       subresources:
+        scale:
+          specReplicasPath: .spec.replicas
+          statusReplicasPath: .status.replicas
         status: {}
